@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23e8641b'/%3E%3C/svg%3E">
+<title>Ridge Runner — Volcano Circuit</title>
+<style>
+  html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #0b1c2c; font-family: "Segoe UI", Verdana, sans-serif; }
+  #game { position: fixed; inset: 0; display: block; }
+  .hud { position: fixed; color: #eaf6ff; text-shadow: 0 1px 3px #000, 0 0 8px rgba(0,0,0,.6); user-select: none; pointer-events: none; z-index: 5; }
+  #hud-top-left { top: 12px; left: 14px; font-size: 15px; line-height: 1.55; }
+  #hud-top-left .big { font-size: 26px; font-weight: 700; letter-spacing: .5px; }
+  #hud-top-right { top: 12px; right: 14px; text-align: right; font-size: 15px; line-height: 1.55; }
+  #hud-top-right .big { font-size: 26px; font-weight: 700; }
+  #hud-bottom { bottom: 12px; left: 0; right: 0; text-align: center; font-size: 14px; }
+  #hud-msg { top: 18%; left: 0; right: 0; text-align: center; font-size: 30px; font-weight: 700; color: #ffe9a8; }
+  #hud-sub { top: calc(18% + 44px); left: 0; right: 0; text-align: center; font-size: 16px; color: #d8ecff; }
+  #horizon { position: fixed; left: 14px; bottom: 14px; z-index: 5; border: 2px solid rgba(255,255,255,.55); border-radius: 50%; background: rgba(10,30,50,.35); }
+  .bar { width: 170px; height: 10px; border: 1px solid rgba(255,255,255,.7); border-radius: 5px; overflow: hidden; background: rgba(0,0,0,.35); }
+  .bar > div { height: 100%; background: #ffb020; }
+  #fuelbar > div { background: #37d67a; }
+  #screen { position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; color: #f2f8ff; background: radial-gradient(ellipse at 50% 30%, rgba(8,32,54,.25), rgba(4,14,26,.78)); }
+  #screen h1 { margin: 0 0 6px; font-size: 52px; letter-spacing: 3px; text-shadow: 0 3px 14px #000; }
+  #screen h2 { margin: 0 0 18px; font-size: 19px; font-weight: 400; color: #ffd98a; text-shadow: 0 2px 8px #000; }
+  #screen p { margin: 6px 0; font-size: 16px; line-height: 1.6; text-shadow: 0 1px 4px #000; max-width: 640px; }
+  #screen .keys { font-size: 14px; color: #bfe0ff; }
+  #screen button { margin-top: 22px; pointer-events: auto; cursor: pointer; font-size: 20px; font-weight: 700; padding: 12px 34px; border-radius: 10px; border: 2px solid #ffe9a8; background: #ff8c1a; color: #201303; }
+  #screen button:hover { background: #ffa53d; }
+  .hidden { display: none !important; }
+</style>
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.min.js" } }
+</script>
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div id="hud-top-left" class="hud">
+  <div class="big"><span id="hud-speed">0</span> <span style="font-size:15px">km/h</span></div>
+  <div>ALT <span id="hud-alt">0</span> m &nbsp; HDG <span id="hud-hdg">000</span>&deg;</div>
+  <div>THR <span id="hud-thr">0</span>%</div>
+  <div class="bar"><div id="thrbar" style="width:0%"></div></div>
+  <div style="margin-top:4px">FUEL <span id="hud-fuel">100</span>%</div>
+  <div class="bar" id="fuelbar"><div id="fuelbarfill" style="width:100%"></div></div>
+</div>
+
+<div id="hud-top-right" class="hud">
+  <div class="big">SCORE <span id="hud-score">0</span></div>
+  <div>RINGS <span id="hud-rings">0</span>/8</div>
+  <div>TIME <span id="hud-time">0:00</span></div>
+  <div id="hud-objective">Fly through the rings, then land on the runway.</div>
+</div>
+
+<canvas id="horizon" width="120" height="120"></canvas>
+<div id="hud-msg" class="hud hidden"></div>
+<div id="hud-sub" class="hud hidden"></div>
+<div id="hud-bottom" class="hud">W/S pitch &nbsp; A/D roll &nbsp; SHIFT throttle up &nbsp; CTRL throttle down &nbsp; P autopilot &nbsp; R restart</div>
+
+<div id="screen">
+  <h1>RIDGE RUNNER</h1>
+  <h2>Volcano Circuit &mdash; a flight game over Merapi Ridge</h2>
+  <p>Fly the ridge, thread all <b>8 rings</b>, then bring her home and land on the runway
+     before the fuel runs dry. Watch your speed: too slow and she stalls, too fast into
+     the ground and the sortie is over.</p>
+  <p class="keys">W/S or &uarr;/&darr; pitch &nbsp;&middot;&nbsp; A/D or &larr;/&rarr; roll &nbsp;&middot;&nbsp;
+     SHIFT / CTRL throttle &nbsp;&middot;&nbsp; P autopilot &nbsp;&middot;&nbsp; R restart &nbsp;&middot;&nbsp; M mute</p>
+  <button id="fly-btn">FLY THE CIRCUIT</button>
+  <p class="keys" id="screen-foot">Best landing bonus: +500 &nbsp;&middot;&nbsp; Ring: +100 &nbsp;&middot;&nbsp; Fuel left counts double</p>
+</div>
+
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
